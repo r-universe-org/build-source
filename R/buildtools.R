@@ -1224,10 +1224,12 @@ bioc_metadata <- function(release = FALSE){
 }
 
 bioc_repo <- function(repository, version){
-  pkgs <- jsonlite::read_json(sprintf('%s/packages/json/%s/%s/packages.json', bioc_mirror(), version, repository))
-  sapply(pkgs, function(x){
-    c(x, repository = repository)
-  }, simplify = FALSE)
+  tryCatch({
+    pkgs <- jsonlite::read_json(sprintf('%s/packages/json/%s/%s/packages.json', bioc_mirror(), version, repository))
+    sapply(pkgs, function(x){
+      c(x, repository = repository)
+    }, simplify = FALSE)
+  }, error = function(e){NULL})
 }
 
 # Books repo does not seem to have a packages.json metadata
