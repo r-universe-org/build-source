@@ -1306,6 +1306,7 @@ find_pkgdown_url <- function(package){
   message("Looking for pkgdown URL...")
   urls <- downlit:::package_urls(package)
   urls <- grep('r-universe.dev', urls, value = TRUE, invert = TRUE)
+  urls <- unique(sub("/+$", "", urls)) # x//pkgdown.yml gives 404 on e.g. codeberg pages
   for(x in urls){
     try({
       req <- curl::curl_fetch_memory(paste0(x, '/pkgdown.yml'))
