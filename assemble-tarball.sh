@@ -26,7 +26,7 @@ cp -R "outputs/$PACKAGE/." "pkgstage/$PACKAGE/"
   { find "$PACKAGE/extra" \( -type f -o -type l \) 2>/dev/null || true
     find "$PACKAGE/inst/doc" \( -type f -o -type l \) 2>/dev/null || true
   } | sort >> ../priority.txt
-  find "$PACKAGE" \( -type f -o -type l \) | sort > ../allfiles.txt
+  find "$PACKAGE" \( -type f -o -type l -o -type d -empty \) | sort > ../allfiles.txt
   grep -vFxf ../priority.txt ../allfiles.txt > ../rest.txt || true
   cat ../priority.txt ../rest.txt > ../filelist.txt
   tar -cvf "../$TARFILE" -T ../filelist.txt
