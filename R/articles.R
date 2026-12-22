@@ -46,6 +46,14 @@ r_universe_format <- function(){
   )
 }
 
+# The hook in R_TESTS has done its job once a vignette is being woven. Unset it so
+# that R processes started by the vignette (e.g. a nested 'R CMD check') don't
+# source it too: any output at startup makes R CMD check fail.
+# See https://github.com/r-universe-org/help/issues/773
+unset_r_tests <- function(){
+  Sys.unsetenv("R_TESTS")
+}
+
 #  Hack to replace knitr::rmarkdown engine
 #' @export
 #' @rdname articles
@@ -54,6 +62,7 @@ replace_rmarkdown_engine <- function(){
   rmd_engine <- tools::vignetteEngine('rmarkdown', package = 'knitr')
   tools::vignetteEngine('rmarkdown', package = 'knitr', tangle = rmd_engine$tangle,
     pattern = rmd_engine$pattern, weave = function(file,..., output_format = NULL){
+      unset_r_tests()
       load_custom_output_package(file)
       rmd_engine$weave(file,..., output_format = r_universe_format())
     }
@@ -62,6 +71,7 @@ replace_rmarkdown_engine <- function(){
   notangle_rmd_engine <- tools::vignetteEngine('rmarkdown_notangle', package = 'knitr')
   tools::vignetteEngine('rmarkdown_notangle', package = 'knitr', tangle = notangle_rmd_engine$tangle,
     pattern = notangle_rmd_engine$pattern, weave = function(..., output_format = NULL){
+      unset_r_tests()
       notangle_rmd_engine$weave(..., output_format = r_universe_format())
     }
   )
@@ -70,6 +80,7 @@ replace_rmarkdown_engine <- function(){
   old_engine <- tools::vignetteEngine('knitr', package = 'knitr')
   tools::vignetteEngine('knitr', package = 'knitr', tangle = old_engine$tangle,
     pattern = old_engine$pattern, weave = function(file, ..., output_format = NULL){
+      unset_r_tests()
       if (grepl("\\.[Rr]md$", file)){
         rmd_engine$weave(file, ..., output_format = r_universe_format())
       } else {
